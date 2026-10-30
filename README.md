@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/Logo_CompactPdf.jpg" height="180" alt="CompactPdf">
+  <img src="assets/Logo_CompactPdf.webp" height="180" alt="CompactPdf">
 </p>
 
 # CompactPdf 1.0.0

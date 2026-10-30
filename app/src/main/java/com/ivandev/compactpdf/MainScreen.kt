@@ -1,0 +1,344 @@
+package com.ivandev.compactpdf
+
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import kotlinx.coroutines.launch
+import android.net.Uri
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+
+
+@Composable
+fun MainScreen(viewModel: MainModel) {
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.currentPage = 1
+            viewModel.pdfUri = uri
+        }
+    }
+
+    Scaffold(topBar = { TopBar(viewModel) }) { paddingValues ->
+        if (viewModel.isConfigScreen) {
+            ConfigScreen(viewModel, paddingValues)
+        } else if (viewModel.pdfUri == null && viewModel.pdfRaw == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = stringResource(id = R.string.no_document_selected), style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Button(onClick = { filePickerLauncher.launch("application/pdf") }) {
+                        Text(stringResource(id = R.string.select_pdf))
+                    }
+                }
+            }
+        } else {
+            PdfScreen(
+                viewModel = viewModel,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
+@Composable
+fun PdfScreen(
+    viewModel: MainModel,
+    modifier: Modifier = Modifier
+) {
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var availableWidth by remember { mutableStateOf(0.dp) }
+    val window = (context as? Activity)?.window
+
+    LaunchedEffect(viewModel.isFullscreen) {
+        window?.let { w ->
+            val controller = WindowCompat.getInsetsController(w, w.decorView)
+            if (viewModel.isFullscreen) {
+                controller.hide(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            } else {
+                controller.show(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel.isPanelPinned) {
+        if (viewModel.isPanelPinned) drawerState.close()
+    }
+
+    BoxWithConstraints(modifier = modifier) { availableWidth = maxWidth }
+
+    val lateralPanel = @Composable {
+        MainScreenLateralPanel(
+            viewModel = viewModel,
+            onCloseDrawer = { scope.launch { drawerState.close() } },
+            modifier = Modifier.alpha(if (viewModel.isPanelPinned) 0.85f else 1f)
+        )
+    }
+
+    val main = @Composable {
+        MainScreenScaffold(
+            viewModel = viewModel,
+            availableWidth = availableWidth,
+            drawerState = drawerState,
+            scope = scope
+        )
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !viewModel.isPanelPinned && !viewModel.isAboutScreen && !viewModel.isPrivacyScreen,
+        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
+        drawerContent = {
+            if (!viewModel.isPanelPinned) ModalDrawerSheet { lateralPanel() }
+        }
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Row(modifier = Modifier.fillMaxSize()) { main() }
+            if (viewModel.isPanelPinned) lateralPanel()
+        }
+    }
+
+    if (viewModel.showJumpDialog) JumpPageDialog(viewModel)
+    if (viewModel.showPasswordDialog) PasswordDialog(viewModel)
+}
+
+@Composable
+fun JumpPageDialog(viewModel: MainModel) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = { viewModel.showJumpDialog = false },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        title = { Text(stringResource(id = R.string.dlg_page_title)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(id = R.string.dlg_page_info, viewModel.totalPages),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                OutlinedTextField(
+                    value = viewModel.textJumpDialog,
+                    onValueChange = { nuevoTexto ->
+                        if (nuevoTexto.all { it.isDigit() }) {
+                            viewModel.textJumpDialog = nuevoTexto
+                            viewModel.infoAlertDlg = ""
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(id = R.string.dlg_page_holder, viewModel.currentPage)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text ( text = viewModel.infoAlertDlg )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { viewModel.jumpToDlgPage(context) }) { Text(stringResource(id = R.string.dlg_page_accept)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { viewModel.showJumpDialog = false }) { Text(stringResource(id = R.string.dlg_page_cancel)) }
+        }
+    )
+}
+
+@Composable
+fun PasswordDialog(viewModel: MainModel) {
+    var passwordText by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = { viewModel.closeAll() },
+        title = { Text(stringResource(id = R.string.dlg_password_title)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(id = R.string.dlg_password_info),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                OutlinedTextField(
+                    value = passwordText,
+                    textStyle = MaterialTheme.typography.titleLarge,
+                    onValueChange = {
+                        passwordText = it
+                        viewModel.isPasswordIncorrect = false
+                    },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
+                    isError = viewModel.isPasswordIncorrect,
+                    label = { Text(stringResource(id = R.string.dlg_password_holder)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (viewModel.isPasswordIncorrect) {
+                    Text(
+                        text = stringResource(id = R.string.dlg_password_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                viewModel.pdfPassword = passwordText
+                viewModel.showPasswordDialog = false
+                viewModel.factoryKey++
+            }) { Text(stringResource(id = R.string.dlg_password_open)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { viewModel.closeAll() }) { Text(stringResource(id = R.string.dlg_password_cancel)) }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopBar(viewModel: MainModel) {
+    if (viewModel.pdfUri != null) return
+    val title = if (viewModel.isConfigScreen) stringResource(id = R.string.main_top_bar_config)
+        else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about) else
+        if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else ""
+    val color = if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen) MaterialTheme.colorScheme.surface else Color.Transparent
+    TopAppBar(
+        title = { Text(title, style = MaterialTheme.typography.bodyLarge) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = color),
+        navigationIcon = {
+            if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen) {
+                IconButton(onClick = {
+                    viewModel.isConfigScreen = false
+                    viewModel.closeAll()
+                }) {
+                    Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(id = R.string.main_top_bar_icon))
+                }
+            }
+        },
+        actions = {
+            var showMenu by remember { mutableStateOf(false) }
+            val context = LocalContext.current
+            Box {
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(id = R.string.main_top_bar_menu))
+                }
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(id = R.string.menu_config)) },
+                        onClick = {
+                            showMenu = false
+                            viewModel.isConfigScreen = true
+                            viewModel.closeAll()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(id = R.string.menu_privaty)) },
+                        onClick = {
+                            showMenu = false
+                            viewModel.showPrivacyPdf()
+                            viewModel.isConfigScreen = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(id = R.string.menu_about)) },
+                        onClick = {
+                            showMenu = false
+                            viewModel.showAboutPdf()
+                            viewModel.isConfigScreen = false
+                        }
+                    )
+                }
+            }
+        }
+    )
+}
+
+@Composable
+fun ConfigScreen(viewModel: MainModel, paddingValues: PaddingValues) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .padding(paddingValues)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(stringResource(id = R.string.config_general), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            ConfigSwitchRow(label = stringResource(id = R.string.config_general_exit_closing), checked = viewModel.exitOnGoBack) { viewModel.exitOnGoBack = it }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_general_standard_drag), checked = viewModel.drawerStandardUnfold) { viewModel.drawerStandardUnfold = it }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(stringResource(id = R.string.config_links), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(8.dp))
+            ConfigSwitchRow(label = stringResource(id = R.string.config_links_always_allow), checked = viewModel.alwaysAllowLinks) {
+                viewModel.alwaysAllowLinks = it
+                if (it) viewModel.alwaysHideLinks = false
+            }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_links_always_hide), checked = viewModel.alwaysHideLinks) {
+                viewModel.alwaysHideLinks = it
+                if (it) viewModel.alwaysAllowLinks = false
+            }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_links_disable_urls), checked = viewModel.disableUrlLinks) { viewModel.disableUrlLinks = it }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(stringResource(id = R.string.config_icons), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ConfigSwitchRow(label = stringResource(id = R.string.config_icons_links), checked = viewModel.showIconLinks) { viewModel.showIconLinks = it }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_icons_backward), checked = viewModel.showIconUndo) { viewModel.showIconUndo = it }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_icons_forward), checked = viewModel.showIconRedo) { viewModel.showIconRedo = it }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_icons_dark_mode), checked = viewModel.showIconDarkMode) { viewModel.showIconDarkMode = it }
+            ConfigSwitchRow(label = stringResource(id = R.string.config_icons_fullscreen), checked = viewModel.showIconFullscreen) { viewModel.showIconFullscreen = it }
+        }
+    }
+}
+
+@Composable
+fun ConfigSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .toggleable(
+                value = checked,
+                onValueChange = onCheckedChange,
+                role = Role.Switch
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(0.7f))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+    }
+}

@@ -24,3 +24,14 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ```
+
+## Libraries
+
+Compactpdf uses the following open-source libraries:
+
+- AndroidPdfViewer using the fork by oothp (Miglé):
+  https://github.com/oothp/AndroidPdfViewer
+  
+- The previous library uses its own fork of PdfiumAndroid:
+  https://github.com/oothp/PdfiumAndroid
+  

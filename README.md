@@ -29,9 +29,9 @@ limitations under the License.
 
 Compactpdf uses the following open-source libraries:
 
-- AndroidPdfViewer using the fork by oothp (Miglé):
+- AndroidPdfViewer using the fork by oothp (Miglé):\
   https://github.com/oothp/AndroidPdfViewer
   
-- The previous library uses its own fork of PdfiumAndroid:
+- The previous library uses its own fork of PdfiumAndroid:\
   https://github.com/oothp/PdfiumAndroid
   

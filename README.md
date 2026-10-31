@@ -5,6 +5,7 @@
 # CompactPdf 1.0.0
 
 CompactPdf is a free, open-source PDF viewer for Android. It can be installed from the Play Store.
+\
 
 ## Screenshots
 
@@ -23,6 +24,7 @@ distributed under the License is distributed on an "AS IS" BASIS,\
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\
 See the License for the specific language governing permissions and\
 limitations under the License.\
+\
 
 ## Libraries
 

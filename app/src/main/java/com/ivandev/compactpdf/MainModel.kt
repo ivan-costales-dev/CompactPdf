@@ -20,7 +20,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import android.graphics.PointF
 import android.content.SharedPreferences
-import androidx.compose.ui.res.stringResource
+import android.os.Build
+import android.app.LocaleManager
+import java.util.Locale
+import android.os.LocaleList
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 
 
 enum class DrawerMode {
@@ -52,6 +57,7 @@ class MainModel : ViewModel() {
     var pageJumpRequest by mutableIntStateOf(-1)
     var isDraggingScrollHandle  by mutableStateOf(false)
     var showPasswordDialog by mutableStateOf(false)
+    var showLanguageDialog by mutableStateOf(false)
     var pdfPassword by mutableStateOf("")
     var isPasswordIncorrect by mutableStateOf(false)
     var isConfigScreen by mutableStateOf(false)
@@ -170,6 +176,13 @@ class MainModel : ViewModel() {
             _showIconFullscreen = value
             prefs?.edit()?.putBoolean("show_icon_fullscreen", value)?.apply()
         }
+    private var _appLanguage by mutableStateOf("")
+    var appLanguage: String
+        get() = _appLanguage
+        set(value) {
+            _appLanguage = value
+            prefs?.edit()?.putString("app_language", value)?.apply()
+        }
 
 
     fun loadPreferences(context: Context) {
@@ -190,6 +203,9 @@ class MainModel : ViewModel() {
             _showIconRedo = prefs?.getBoolean("show_icon_redo", true) ?: true
             _showIconDarkMode = prefs?.getBoolean("show_icon_dark_mode", true) ?: true
             _showIconFullscreen = prefs?.getBoolean("show_icon_fullscreen", true) ?: true
+            _appLanguage = prefs?.getString("app_language", "") ?: ""
+
+            changeLanguage(context, _appLanguage)
         }
     }
 
@@ -470,5 +486,24 @@ class MainModel : ViewModel() {
 
     fun switchFullScreen() {
         isFullscreen = ! isFullscreen
+    }
+
+    fun changeLanguage(context: Context, lang: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13 a 16+
+            val localeManager = context.getSystemService(Context.LOCALE_SERVICE) as LocaleManager
+
+            if (lang.isEmpty()) {
+                localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
+            } else {
+                localeManager.applicationLocales = LocaleList(Locale.forLanguageTag(lang))
+            }
+        } else {
+            if (lang.isEmpty()) {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            } else {
+                val locales = LocaleListCompat.forLanguageTags(lang)
+                AppCompatDelegate.setApplicationLocales(locales)
+            }
+        }
     }
 }

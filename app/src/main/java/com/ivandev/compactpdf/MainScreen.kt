@@ -24,9 +24,14 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.ui.unit.Dp
 
 
 @Composable
@@ -65,6 +70,7 @@ fun MainScreen(viewModel: MainModel) {
             )
         }
     }
+    if (viewModel.showLanguageDialog) LanguageDialog(viewModel)
 }
 
 @Composable
@@ -259,14 +265,21 @@ fun TopBar(viewModel: MainModel) {
                             showMenu = false
                             viewModel.isConfigScreen = true
                             viewModel.closeAll()
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.Settings, null)
                         }
+
                     )
                     DropdownMenuItem(
-                        text = { Text(stringResource(id = R.string.menu_privaty)) },
+                        text = { Text(stringResource(id = R.string.menu_privacy)) },
                         onClick = {
                             showMenu = false
                             viewModel.showPrivacyPdf()
                             viewModel.isConfigScreen = false
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.PrivacyTip, null)
                         }
                     )
                     DropdownMenuItem(
@@ -275,6 +288,9 @@ fun TopBar(viewModel: MainModel) {
                             showMenu = false
                             viewModel.showAboutPdf()
                             viewModel.isConfigScreen = false
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.Info, null)
                         }
                     )
                 }
@@ -314,12 +330,28 @@ fun ConfigScreen(viewModel: MainModel, paddingValues: PaddingValues) {
             Spacer(modifier = Modifier.height(32.dp))
             Text(stringResource(id = R.string.config_icons), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(8.dp))
-
             ConfigSwitchRow(label = stringResource(id = R.string.config_icons_links), checked = viewModel.showIconLinks) { viewModel.showIconLinks = it }
             ConfigSwitchRow(label = stringResource(id = R.string.config_icons_backward), checked = viewModel.showIconUndo) { viewModel.showIconUndo = it }
             ConfigSwitchRow(label = stringResource(id = R.string.config_icons_forward), checked = viewModel.showIconRedo) { viewModel.showIconRedo = it }
             ConfigSwitchRow(label = stringResource(id = R.string.config_icons_dark_mode), checked = viewModel.showIconDarkMode) { viewModel.showIconDarkMode = it }
             ConfigSwitchRow(label = stringResource(id = R.string.config_icons_fullscreen), checked = viewModel.showIconFullscreen) { viewModel.showIconFullscreen = it }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(stringResource(id = R.string.config_language), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(8.dp))
+            FilledTonalButton(
+                onClick = {
+                    viewModel.showLanguageDialog = true
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Language,
+                    contentDescription = stringResource(id = R.string.config_language_change),
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(stringResource(id = R.string.config_language_change))
+            }
         }
     }
 }
@@ -341,4 +373,66 @@ fun ConfigSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) 
         Spacer(modifier = Modifier.width(8.dp))
         Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+@Composable
+fun LanguageDialog(viewModel: MainModel) {
+    val context = LocalContext.current
+
+    val idiomas = listOf(
+        "" to "Predeterminado del sistema",
+        "de" to "Deutsch",
+        "en" to "English",
+        "es" to "Español",
+        "fr" to "Français",
+        "it" to "Italiano"
+    )
+
+    AlertDialog(
+        onDismissRequest = { viewModel.showLanguageDialog = false },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        title = { Text(stringResource(id = R.string.dlg_lang_title)) },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                idiomas.forEach { (isoCode, name) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                viewModel.appLanguage = isoCode
+                                viewModel.changeLanguage(context, isoCode)
+                                viewModel.showLanguageDialog = false
+                            }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CompositionLocalProvider(
+                            // Eliminar márgenes del RadioButton que reserva Material (mínimo 48dp)
+                            LocalMinimumInteractiveComponentSize provides Dp.Unspecified
+                        ) {
+                            RadioButton(
+                                selected = viewModel.appLanguage == isoCode,
+                                onClick = {
+                                    viewModel.appLanguage = isoCode
+                                    viewModel.changeLanguage(context, isoCode)
+                                    viewModel.showLanguageDialog = false
+                                }
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {}, // No requiere botón de aceptar ya que se aplica al hacer clic en la fila
+        dismissButton = {
+            TextButton(onClick = { viewModel.showLanguageDialog = false }) {
+                Text(stringResource(id = R.string.dlg_page_cancel))
+            }
+        }
+    )
 }

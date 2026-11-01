@@ -20,7 +20,8 @@
     <string name="main_top_bar_icon">Zurück</string>
     <string name="main_top_bar_menu">Menü</string>
     <string name="menu_config">Einstellungen</string>
-    <string name="menu_privaty">Datenschutzerklärung...</string>
+    <string name="config_language_change">Sprache ändern...</string>
+    <string name="menu_privacy">Datenschutzerklärung...</string>
     <string name="menu_about">Über CompactPdf...</string>
     <string name="config_general">Allgemein</string>
     <string name="config_general_exit_closing">Beim Schließen einer extern geöffneten PDF beenden</string>
@@ -59,4 +60,6 @@
     <string name="context_menu_exit_fullscreen">Vollbildmodus verlassen</string>
     <string name="context_menu_close">Dokument schließen</string>
     <string name="index_title_error">Unbenannt</string>
+    <string name="dlg_lang_title">Sprache auswählen</string>
+    <string name="config_language">Sprache</string>
 </resources>

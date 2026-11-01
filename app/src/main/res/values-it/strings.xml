@@ -20,7 +20,8 @@
     <string name="main_top_bar_icon">Indietro</string>
     <string name="main_top_bar_menu">Menu</string>
     <string name="menu_config">Impostazioni</string>
-    <string name="menu_privaty">Informativa sulla privacy...</string>
+    <string name="config_language_change">Cambia lingua...</string>
+    <string name="menu_privacy">Informativa sulla privacy...</string>
     <string name="menu_about">Informazioni su CompactPdf...</string>
     <string name="config_general">Generale</string>
     <string name="config_general_exit_closing">Esci alla chiusura del PDF aperto esternamente</string>
@@ -59,4 +60,6 @@
     <string name="context_menu_exit_fullscreen">Esci da schermo intero</string>
     <string name="context_menu_close">Chiudi documento</string>
     <string name="index_title_error">Senza titolo</string>
+    <string name="dlg_lang_title">Seleziona lingua</string>
+    <string name="config_language">Lingua</string>
 </resources>

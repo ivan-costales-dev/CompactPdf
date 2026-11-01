@@ -13,6 +13,7 @@ CompactPdf is a free, open-source PDF viewer for Android. It can be installed fr
 |<img src="assets/screenshot01.webp" alt="Initial screen">|<img src="assets/screenshot02.webp" alt="Configuration">|<img src="assets/screenshot03.webp" alt="Normal screen">|
 <br>
 | **PDF view at fullscreen** | **Context menu** | **Lateral panel show index** |
+|:-:|:-:|:-:|
 |<img src="assets/screenshot04.webp" alt="Fullscreen">|<img src="assets/screenshot05.webp" alt="Context menu">|<img src="assets/screenshot06.webp" alt="Index">|
 <br>
 <br>

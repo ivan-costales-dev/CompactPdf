@@ -27,10 +27,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.outlined.Help
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.PersonPinCircle
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 
 
@@ -121,7 +126,7 @@ fun PdfScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = !viewModel.isPanelPinned && !viewModel.isAboutScreen && !viewModel.isPrivacyScreen,
+        gesturesEnabled = !viewModel.isPanelPinned && !viewModel.isAboutScreen && !viewModel.isPrivacyScreen && !viewModel.isHelpScreen,
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
         drawerContent = {
             if (!viewModel.isPanelPinned) ModalDrawerSheet { lateralPanel() }
@@ -233,13 +238,15 @@ fun TopBar(viewModel: MainModel) {
     if (viewModel.pdfUri != null) return
     val title = if (viewModel.isConfigScreen) stringResource(id = R.string.main_top_bar_config)
         else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about) else
-        if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else ""
-    val color = if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen) MaterialTheme.colorScheme.surface else Color.Transparent
+        if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else
+        if (viewModel.isHelpScreen) stringResource(id = R.string.menu_help) else ""
+    val color = if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen)
+        MaterialTheme.colorScheme.surface else Color.Transparent
     TopAppBar(
         title = { Text(title, style = MaterialTheme.typography.bodyLarge) },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = color),
         navigationIcon = {
-            if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen) {
+            if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen) {
                 IconButton(onClick = {
                     viewModel.isConfigScreen = false
                     viewModel.closeAll()
@@ -276,10 +283,9 @@ fun TopBar(viewModel: MainModel) {
                         onClick = {
                             showMenu = false
                             viewModel.showPrivacyPdf()
-                            viewModel.isConfigScreen = false
                         },
                         leadingIcon = {
-                            Icon(Icons.Outlined.PrivacyTip, null)
+                            Icon(ImageVector.vectorResource(id = R.drawable.ic_shield_person), null)
                         }
                     )
                     DropdownMenuItem(
@@ -287,10 +293,19 @@ fun TopBar(viewModel: MainModel) {
                         onClick = {
                             showMenu = false
                             viewModel.showAboutPdf()
-                            viewModel.isConfigScreen = false
                         },
                         leadingIcon = {
                             Icon(Icons.Outlined.Info, null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(id = R.string.menu_help)) },
+                        onClick = {
+                            showMenu = false
+                            viewModel.showHelpPdf()
+                        },
+                        leadingIcon = {
+                            Icon(Icons.AutoMirrored.Default.Help, null)
                         }
                     )
                 }

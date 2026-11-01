@@ -58,14 +58,14 @@ fun MainScreenScaffold(
                                 viewModel.closeAll()
                                 if (viewModel.exitOnGoBack && viewModel.externallyOpenned) activity?.finishAffinity()
                             },
-                            modifier = Modifier.alpha(if (viewModel.isPanelPinned || viewModel.isAboutScreen || viewModel.isPrivacyScreen) 0f else 1f)
+                            modifier = Modifier.alpha(if (viewModel.isPanelPinned || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen) 0f else 1f)
                         )
                         { Icon(Icons.Filled.ArrowBackIosNew, stringResource(id = R.string.viewer_top_bar_icon)) } },
                     title = {
                         Row(
                             modifier = Modifier
                                 .clickable { viewModel.showJumpDialog() }
-                                .alpha(if (viewModel.isPanelPinned || viewModel.isAboutScreen || viewModel.isPrivacyScreen) 0f else 1f)
+                                .alpha(if (viewModel.isPanelPinned || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen) 0f else 1f)
                                 .padding(vertical = 4.dp, horizontal = 1.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -191,7 +191,7 @@ fun MainScreenScaffold(
                                 }
                                 onLongPress { event ->
                                     viewModel.menuOffset = Offset(event.x, event.y)
-                                    if (!viewModel.isAboutScreen && !viewModel.isPrivacyScreen) viewModel.showContextMenu = true
+                                    if (!viewModel.isAboutScreen && !viewModel.isPrivacyScreen && !viewModel.isHelpScreen) viewModel.showContextMenu = true
                                 }
                                 onError { throwable ->
                                     val errorMsg = throwable.message ?: ""

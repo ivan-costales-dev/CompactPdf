@@ -65,6 +65,8 @@ class MainModel : ViewModel() {
         get() { return pdfRaw == R.raw.compactpdf_licenses }
     val isPrivacyScreen: Boolean
         get() { return pdfRaw == R.raw.compactpdf_privacy_policy }
+    val isHelpScreen: Boolean
+        get() { return pdfRaw == R.raw.compactpdf_help }
 
     // Estado de visualización
     var showContextMenu by mutableStateOf(false)
@@ -87,7 +89,7 @@ class MainModel : ViewModel() {
     // Estados persistentes
     private var _showLinks by mutableStateOf(true)
     var showLinks: Boolean
-        get() = _showLinks && !isAboutScreen && !isPrivacyScreen
+        get() = _showLinks && !isAboutScreen && !isPrivacyScreen && !isHelpScreen
         set(value) {
             _showLinks = value
             prefs?.edit()?.putBoolean("show_links", value)?.apply()
@@ -101,7 +103,7 @@ class MainModel : ViewModel() {
         }
     private var _isFullscreen by mutableStateOf(false)
     var isFullscreen: Boolean
-        get() = _isFullscreen && !isAboutScreen && !isPrivacyScreen
+        get() = _isFullscreen && !isAboutScreen && !isPrivacyScreen && !isHelpScreen
         set(value) {
             _isFullscreen = value
             prefs?.edit()?.putBoolean("is_full_screen", value)?.apply()
@@ -207,6 +209,14 @@ class MainModel : ViewModel() {
 
             changeLanguage(context, _appLanguage)
         }
+    }
+
+    fun showHelpPdf() {
+        val needReset = pdfRaw != null
+        isConfigScreen = false
+        closeAll()
+        pdfRaw = R.raw.compactpdf_help
+        if (needReset) factoryKey++
     }
 
     fun showAboutPdf() {

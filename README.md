@@ -8,7 +8,7 @@ CompactPdf is a free, open-source PDF viewer for Android. It can be installed fr
 <br>
 
 ## Screenshots
-| **Initial screen** | **Configuration** | **PDF normal screen** | **PDF fullscreen** |
+| **Initial screen** | **Configuration** | **PDF normal-screen** | **PDF full-screen** |
 | :---: | :---: | :---: | :---: |
 | <img src="assets/screenshot01.webp" width="180"/> | <img src="assets/screenshot02.webp" width="180"/> | <img src="assets/screenshot03.webp" width="180"/> | <img src="assets/screenshot04.webp" width="180"/> |
 |       |       |       |       |

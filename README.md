@@ -32,6 +32,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\
 See the License for the specific language governing permissions and\
 limitations under the License.\
 <br>
+<br>
 
 ## Libraries
 
@@ -42,7 +43,6 @@ Compactpdf uses the following open-source libraries:
   
 - The previous library uses its own fork of PdfiumAndroid:\
   https://github.com/oothp/PdfiumAndroid
-<br>
 <br>
 
 ## Privacy Policy

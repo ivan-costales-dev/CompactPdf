@@ -126,7 +126,7 @@ fun PdfScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = !viewModel.isPanelPinned && !viewModel.isAboutScreen && !viewModel.isPrivacyScreen && !viewModel.isHelpScreen,
+        gesturesEnabled = !viewModel.isPanelPinned && !viewModel.isInternalPdf,
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
         drawerContent = {
             if (!viewModel.isPanelPinned) ModalDrawerSheet { lateralPanel() }
@@ -240,13 +240,13 @@ fun TopBar(viewModel: MainModel) {
         else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about) else
         if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else
         if (viewModel.isHelpScreen) stringResource(id = R.string.menu_help) else ""
-    val color = if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen)
+    val color = if (viewModel.isConfigScreen || viewModel.isInternalPdf)
         MaterialTheme.colorScheme.surface else Color.Transparent
     TopAppBar(
         title = { Text(title, style = MaterialTheme.typography.bodyLarge) },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = color),
         navigationIcon = {
-            if (viewModel.isConfigScreen || viewModel.isAboutScreen || viewModel.isPrivacyScreen || viewModel.isHelpScreen) {
+            if (viewModel.isConfigScreen || viewModel.isInternalPdf) {
                 IconButton(onClick = {
                     viewModel.isConfigScreen = false
                     viewModel.closeAll()

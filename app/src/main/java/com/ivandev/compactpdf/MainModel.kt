@@ -67,6 +67,8 @@ class MainModel : ViewModel() {
         get() { return pdfRaw == R.raw.compactpdf_privacy_policy }
     val isHelpScreen: Boolean
         get() { return pdfRaw == R.raw.compactpdf_help }
+    val isInternalPdf: Boolean
+        get() { return pdfRaw != null }
 
     // Estado de visualización
     var showContextMenu by mutableStateOf(false)
@@ -89,7 +91,7 @@ class MainModel : ViewModel() {
     // Estados persistentes
     private var _showLinks by mutableStateOf(true)
     var showLinks: Boolean
-        get() = _showLinks && !isAboutScreen && !isPrivacyScreen && !isHelpScreen
+        get() = _showLinks && !isInternalPdf
         set(value) {
             _showLinks = value
             prefs?.edit()?.putBoolean("show_links", value)?.apply()
@@ -103,7 +105,7 @@ class MainModel : ViewModel() {
         }
     private var _isFullscreen by mutableStateOf(false)
     var isFullscreen: Boolean
-        get() = _isFullscreen && !isAboutScreen && !isPrivacyScreen && !isHelpScreen
+        get() = _isFullscreen && !isInternalPdf
         set(value) {
             _isFullscreen = value
             prefs?.edit()?.putBoolean("is_full_screen", value)?.apply()

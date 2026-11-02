@@ -36,7 +36,7 @@ limitations under the License.\
 
 ## Libraries
 
-Compactpdf uses the following open-source libraries:
+CompactPdf uses the following open-source libraries:
 
 - AndroidPdfViewer using the fork by oothp (Miglé):\
   https://github.com/oothp/AndroidPdfViewer
@@ -47,4 +47,4 @@ Compactpdf uses the following open-source libraries:
 
 ## Privacy Policy
 
-[Privacy Policy](https://sites.google.com/view/compactpdfprivacypolicy)
+[CompactPdf Privacy Policy](https://sites.google.com/view/compactpdfprivacypolicy)

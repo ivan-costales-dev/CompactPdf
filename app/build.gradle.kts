@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ivandev.compactpdf"
-        minSdk = 35  // 29
+        minSdk = 29  // se necesita 35 para busqueda en pdf
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -56,8 +56,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
         buildConfig = true
@@ -66,6 +66,14 @@ android {
     androidResources {
         localeFilters.addAll(listOf("en", "es", "fr", "de", "it"))
         generateLocaleConfig = true
+    }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = false
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/github/logo.webp" height="180">
+    <img src="assets/github/logo.webp" height="180">
 </p>
 
 # CompactPdf 1.0.0

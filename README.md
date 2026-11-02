@@ -42,4 +42,8 @@ Compactpdf uses the following open-source libraries:
   
 - The previous library uses its own fork of PdfiumAndroid:\
   https://github.com/oothp/PdfiumAndroid
-  
+<br>
+
+## Privacy Policy
+
+[Privacy Policy](https://sites.google.com/view/compactpdfprivacypolicy)

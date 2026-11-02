@@ -205,6 +205,7 @@ private fun SearchTabContent(viewModel: MainModel, onCloseDrawer: () -> Unit) {
                 }
             }
             OutlinedTextField(
+                enabled = viewModel.isAndroid15orHigher,
                 value = viewModel.searchQuery,
                 onValueChange = { viewModel.searchQuery = it },
                 placeholder = { Text(stringResource(id = R.string.panel_search_holder)) },
@@ -251,11 +252,11 @@ private fun SearchTabContent(viewModel: MainModel, onCloseDrawer: () -> Unit) {
         } else {
             HorizontalDivider(modifier = Modifier.padding(top = 1.dp))
         }
-        if (viewModel.searchResults.isEmpty() && viewModel.searchQuery.isNotEmpty() && viewModel.searchEnd && !viewModel.isSearching) {
+        if (viewModel.searchResults.isEmpty() && viewModel.searchEnd || !viewModel.isAndroid15orHigher) {
             Box(
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(16.dp),
                 contentAlignment = Alignment.Center
-            ) { Text(stringResource(id = R.string.panel_search_not_found)) }
+            ) { Text(stringResource(if (viewModel.isAndroid15orHigher) R.string.panel_search_not_found else R.string.panel_search_android_version)) }
         } else {
             LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val paginasUnicas = viewModel.searchResults.keys.sorted()

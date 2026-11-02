@@ -63,4 +63,5 @@
     <string name="dlg_lang_title">Sprache auswählen</string>
     <string name="config_language">Sprache</string>
     <string name="menu_help">Helfen</string>
+    <string name="panel_search_android_version">Android 15 oder höher ist erforderlich</string>
 </resources>

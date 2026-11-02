@@ -13,9 +13,7 @@ data class SearchResult(
 )
 
 class PdfTextSearcher(private val context: Context) {
-    /**
-     * Busca texto usando las APIs nativas del sistema operativo Android
-     */
+    // Busca texto usando las APIs nativas del sistema operativo Android
     fun search(pdfUri: Uri, query: String, onProgressUpdate: (Float) -> Unit): List<SearchResult> {
         val resultados = mutableListOf<SearchResult>()
         // Android 15 (API 35) o superior

@@ -1,7 +1,6 @@
 package com.ivandev.compactpdf
 
 import android.content.Context
-import androidx.compose.ui.res.stringResource
 import com.shockwave.pdfium.PdfDocument
 import com.shockwave.pdfium.PdfiumCore
 import java.lang.reflect.Method
@@ -37,7 +36,7 @@ class PdfOutlineExtractor(val context: Context, private val pdfiumCore: PdfiumCo
     /**
      * Extrae ÚNICAMENTE los marcadores principales del PDF (Nivel 0)
      */
-    fun extraerMarcadoresRaiz(pdfDocument: PdfDocument): List<IndexItem> {
+    fun extractRootBookmarks(pdfDocument: PdfDocument): List<IndexItem> {
         val mNativeDocPtr = try {
             PdfDocument::class.java.getDeclaredField("mNativeDocPtr").apply { isAccessible = true }.get(pdfDocument) as? Long ?: 0L
         } catch (e: Throwable) { 0L }
@@ -48,13 +47,13 @@ class PdfOutlineExtractor(val context: Context, private val pdfiumCore: PdfiumCo
             methodGetFirstChildBookmark.invoke(pdfiumCore, mNativeDocPtr, null) as? Long ?: 0L
         } catch (e: Throwable) { 0L }
 
-        return obtenerHermanos(primerRaiz, mNativeDocPtr, nivel = 0, pathPadre = "")
+        return getSiblings(primerRaiz, mNativeDocPtr, nivel = 0, pathPadre = "")
     }
 
     /**
      * Extrae los hijos directos de un marcador específico utilizando su puntero de memoria
      */
-    fun extraerHijosDe(pointerPadre: Long, pdfDocument: PdfDocument, nivelPadre: Int, pathPadre: String): List<IndexItem> {
+    fun extractChilds(pointerPadre: Long, pdfDocument: PdfDocument, nivelPadre: Int, pathPadre: String): List<IndexItem> {
         val mNativeDocPtr = try {
             PdfDocument::class.java.getDeclaredField("mNativeDocPtr").apply { isAccessible = true }.get(pdfDocument) as? Long ?: 0L
         } catch (e: Throwable) { 0L }
@@ -65,10 +64,10 @@ class PdfOutlineExtractor(val context: Context, private val pdfiumCore: PdfiumCo
             methodGetFirstChildBookmark.invoke(pdfiumCore, mNativeDocPtr, java.lang.Long.valueOf(pointerPadre)) as? Long ?: 0L
         } catch (e: Throwable) { 0L }
 
-        return obtenerHermanos(primerHijo, mNativeDocPtr, nivel = nivelPadre + 1, pathPadre = pathPadre)
+        return getSiblings(primerHijo, mNativeDocPtr, nivel = nivelPadre + 1, pathPadre = pathPadre)
     }
 
-    private fun obtenerHermanos(primerPointer: Long, docPtr: Long, nivel: Int, pathPadre: String): List<IndexItem> {
+    private fun getSiblings(primerPointer: Long, docPtr: Long, nivel: Int, pathPadre: String): List<IndexItem> {
         val lista = mutableListOf<IndexItem>()
         var current = primerPointer
         var index = 0

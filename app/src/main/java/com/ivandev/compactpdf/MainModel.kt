@@ -69,6 +69,8 @@ class MainModel : ViewModel() {
         get() { return pdfRaw == R.raw.compactpdf_help }
     val isInternalPdf: Boolean
         get() { return pdfRaw != null }
+    val isAndroid15orHigher: Boolean
+        get() { return Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM }
 
     // Estado de visualización
     var showContextMenu by mutableStateOf(false)
@@ -316,7 +318,7 @@ class MainModel : ViewModel() {
         val doc = nativeDoc ?: return
         val extractor = PdfOutlineExtractor(context,core)
 
-        val raices = extractor.extraerMarcadoresRaiz(doc)
+        val raices = extractor.extractRootBookmarks(doc)
         val listaReconstruida = mutableListOf<IndexItem>()
 
         // Función local recursiva para procesar cada nodo
@@ -324,7 +326,7 @@ class MainModel : ViewModel() {
             listaReconstruida.add(marcador)
             // Si el usuario ya lo tenía expandido, extraemos y procesamos sus hijos inmediatamente
             if (marcador.hasChilds && marcador.isExpanded) {
-                val hijos = extractor.extraerHijosDe(
+                val hijos = extractor.extractChilds(
                     pointerPadre = marcador.nativePointer,
                     pdfDocument = doc,
                     nivelPadre = marcador.level,
@@ -348,7 +350,7 @@ class MainModel : ViewModel() {
         val core = nativeCore ?: return
         val doc = nativeDoc ?: return
         val extractor = PdfOutlineExtractor(context,core)
-        val raices = extractor.extraerMarcadoresRaiz(doc)
+        val raices = extractor.extractRootBookmarks(doc)
         indexContent.clear()
         indexContent.addAll(raices)
     }
@@ -366,7 +368,7 @@ class MainModel : ViewModel() {
             if (estaExpandido) {
                 listaTemporal.removeAll { it.path.startsWith("${marcador.path}.") }
             } else {
-                val hijosExtraidos = extractor.extraerHijosDe(
+                val hijosExtraidos = extractor.extractChilds(
                     pointerPadre = marcador.nativePointer,
                     pdfDocument = doc,
                     nivelPadre = marcador.level,

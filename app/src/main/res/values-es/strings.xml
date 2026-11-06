@@ -15,7 +15,7 @@
     <string name="dlg_password_open">Abrir</string>
     <string name="dlg_password_cancel">Cancelar</string>
     <string name="main_top_bar_config">Configuración</string>
-    <string name="main_top_bar_about">Acerca de CompactPdf</string>
+    <string name="main_top_bar_about">Acerca de CompactPdf v%1$s</string>
     <string name="main_top_bar_privacy">Política de privacidad</string>
     <string name="main_top_bar_icon">Volver</string>
     <string name="main_top_bar_menu">Menú</string>

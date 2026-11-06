@@ -15,7 +15,7 @@
     <string name="dlg_password_open">Open</string>
     <string name="dlg_password_cancel">Cancel</string>
     <string name="main_top_bar_config">Settings</string>
-    <string name="main_top_bar_about">About CompactPdf</string>
+    <string name="main_top_bar_about">About CompactPdf v%1$s</string>
     <string name="main_top_bar_privacy">Privacy policy</string>
     <string name="main_top_bar_icon">Back</string>
     <string name="main_top_bar_menu">Menu</string>
@@ -63,4 +63,5 @@
     <string name="dlg_lang_title">Select language</string>
     <string name="config_language">Language</string>
     <string name="menu_help">Help</string>
+    <string name="panel_search_android_version">Android 15 or higher is required</string>
 </resources>

@@ -236,8 +236,9 @@ fun PasswordDialog(viewModel: MainModel) {
 @Composable
 fun TopBar(viewModel: MainModel) {
     if (viewModel.pdfUri != null) return
+    val version = BuildConfig.VERSION_NAME
     val title = if (viewModel.isConfigScreen) stringResource(id = R.string.main_top_bar_config)
-        else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about) else
+        else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about, version) else
         if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else
         if (viewModel.isHelpScreen) stringResource(id = R.string.menu_help) else ""
     val color = if (viewModel.isConfigScreen || viewModel.isInternalPdf)

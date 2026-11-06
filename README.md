@@ -2,7 +2,7 @@
     <img src="assets/github/logo.webp" height="180">
 </p>
 
-# CompactPdf 1.0.0
+# CompactPdf 1.0.1
 
 CompactPdf is a free, open-source PDF viewer for Android. It can be installed from the Play Store.\
 <br>

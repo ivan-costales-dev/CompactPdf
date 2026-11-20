@@ -1,17 +1,18 @@
 package com.ivandev.compactpdf
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.ui.platform.LocalContext
 import com.ivandev.compactpdf.ui.theme.CompactPdfTheme
+import com.google.android.play.core.splitcompat.SplitCompat
+import android.util.Log
 
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val mainModel: MainModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +26,11 @@ class MainActivity : ComponentActivity() {
                 MainScreen(viewModel = mainModel)
             }
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        SplitCompat.installActivity(this)  // Para conmutar en caliente los idiomas
     }
 
     // Captura nuevos PDFs si la app ya estaba abierta en segundo plano

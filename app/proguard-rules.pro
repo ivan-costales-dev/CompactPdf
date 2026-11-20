@@ -1,15 +1,15 @@
-# =============================================================================
+# -----------------------------------------------------------------------------
 # 1. REGLAS ESPECÍFICAS PARA TU CÓDIGO (PROTECCIÓN CONTRA REFLECTION)
-# =============================================================================
+# -----------------------------------------------------------------------------
 
 # Tu clase de datos debe conservar sus campos intactos para evitar que R8 
 # optimice o elimine propiedades que Compose lee de forma asíncrona.
 -keep class com.ivandev.compactpdf.MarcadorProcesado { *; }
 -keep class com.ivandev.compactpdf.SearchResult { *; }
 
-# =============================================================================
+# -----------------------------------------------------------------------------
 # 2. LIBRERÍA ANDROID-PDFVIEWER Y PDFIUMANDROID (CRÍTICO PARA TU PROYECTO)
-# =============================================================================
+# -----------------------------------------------------------------------------
 
 # Tu código accede mediante Reflection a campos y métodos internos de PdfFile y PDFView.
 # Esta regla evita que se renombren o eliminen esos miembros ocultos.
@@ -41,9 +41,9 @@
     native <methods>;
 }
 
-# =============================================================================
+# -----------------------------------------------------------------------------
 # 3. REGLAS PARA JETPACK COMPOSE Y VIEWMODEL
-# =============================================================================
+# -----------------------------------------------------------------------------
 
 # Evita que se eliminen los ViewModels que inicializas dinámicamente por delegados
 -keepclassmembers class * extends androidx.lifecycle.ViewModel {
@@ -53,9 +53,9 @@
 # Conservar anotaciones vitales de Compose para el correcto funcionamiento en el Layout
 -keepattributes *Annotation*,Signature,InnerClasses
 
-# =============================================================================
+# -----------------------------------------------------------------------------
 # 4. OPTIMIZACIONES GENERALES DE RENDIMIENTO
-# =============================================================================
+# -----------------------------------------------------------------------------
 
 # Permite una optimización más agresiva a nivel de bytecode a través de R8
 -repackageclasses ''

@@ -21,12 +21,16 @@ import kotlinx.coroutines.Job
 import android.graphics.PointF
 import android.content.SharedPreferences
 import android.os.Build
-import android.app.LocaleManager
 import java.util.Locale
-import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-
+import android.app.Activity
+import com.google.android.play.core.splitinstall.SplitInstallManagerFactory
+import com.google.android.play.core.splitinstall.SplitInstallRequest
+import com.google.android.play.core.splitinstall.SplitInstallStateUpdatedListener
+import com.google.android.play.core.splitinstall.model.SplitInstallSessionStatus
+import android.app.LocaleManager
+import android.os.LocaleList
 
 enum class DrawerMode {
     Index, Search
@@ -89,6 +93,7 @@ class MainModel : ViewModel() {
     var isSearching by mutableStateOf(false)
     var searchEnd by mutableStateOf(false)
     var searchProgress by mutableFloatStateOf(0f)
+    var isDownloadingLanguage by mutableStateOf(false)
 
     // Estados persistentes
     private var _showLinks by mutableStateOf(true)
@@ -502,22 +507,62 @@ class MainModel : ViewModel() {
         isFullscreen = ! isFullscreen
     }
 
-    fun changeLanguage(context: Context, lang: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13 a 16+
-            val localeManager = context.getSystemService(Context.LOCALE_SERVICE) as LocaleManager
-
-            if (lang.isEmpty()) {
-                localeManager.applicationLocales = LocaleList.getEmptyLocaleList()
-            } else {
-                localeManager.applicationLocales = LocaleList(Locale.forLanguageTag(lang))
-            }
+    fun changeLanguage(context: Context, lang: String, onComplete: () -> Unit = {}) {
+        val newLocales = if (lang.isEmpty()) {
+            LocaleListCompat.getEmptyLocaleList()
         } else {
-            if (lang.isEmpty()) {
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
-            } else {
-                val locales = LocaleListCompat.forLanguageTags(lang)
-                AppCompatDelegate.setApplicationLocales(locales)
+            LocaleListCompat.forLanguageTags(lang)
+        }
+
+        if (AppCompatDelegate.getApplicationLocales() == newLocales) {
+            onComplete()
+            return
+        }
+
+        val splitInstallManager = SplitInstallManagerFactory.create(context)
+
+        // Si es el idioma por defecto o ya estaba instalado, cambia al instante
+        if (lang.isEmpty() || lang == "en" || splitInstallManager.installedLanguages.contains(lang)) {
+            AppCompatDelegate.setApplicationLocales(newLocales)
+            appLanguage = lang
+            onComplete()
+            return
+        }
+
+        // Iniciamos estado de descarga
+        isDownloadingLanguage = true  // Iniciar estado de descarga
+
+        val listener = object : SplitInstallStateUpdatedListener {
+            override fun onStateUpdate(state: com.google.android.play.core.splitinstall.SplitInstallSessionState) {
+                when (state.status()) {
+                    SplitInstallSessionStatus.INSTALLED -> {
+                        splitInstallManager.unregisterListener(this)
+                        isDownloadingLanguage = false
+                        AppCompatDelegate.setApplicationLocales(newLocales)
+                        appLanguage = lang
+                        onComplete()
+                        (context as? Activity)?.recreate()
+                    }
+                    SplitInstallSessionStatus.FAILED,
+                    SplitInstallSessionStatus.CANCELED -> {
+                        splitInstallManager.unregisterListener(this)
+                        isDownloadingLanguage = false
+                        onComplete()
+                    }
+                    else -> { /* Descargando o instalando... */ }
+                }
             }
         }
+
+        splitInstallManager.registerListener(listener)
+        val request = SplitInstallRequest.newBuilder()
+            .addLanguage(Locale.forLanguageTag(lang))
+            .build()
+        splitInstallManager.startInstall(request)
+            .addOnFailureListener {
+                splitInstallManager.unregisterListener(listener)
+                isDownloadingLanguage = false
+                onComplete()
+            }
     }
 }

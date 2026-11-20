@@ -25,8 +25,8 @@ android {
         applicationId = "com.ivandev.compactpdf"
         minSdk = 29  // se necesita 35 para busqueda en pdf
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,7 +43,6 @@ android {
             optimization {
                 enable = true
             }
-            buildConfigField("boolean", "DEBUG", "false")
         }
         debug {
             isDebuggable = true
@@ -52,7 +51,6 @@ android {
             optimization {
                 enable = false
             }
-            buildConfigField("boolean", "DEBUG", "true")
         }
     }
     compileOptions {
@@ -88,6 +86,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.appcompat)
+    implementation(libs.feature.delivery.ktx)
     implementation("io.github.oothp:android-pdf-viewer:3.2.0-beta06")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

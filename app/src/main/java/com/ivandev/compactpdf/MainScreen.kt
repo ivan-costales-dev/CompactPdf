@@ -28,19 +28,38 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material.icons.outlined.Help
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.PersonPinCircle
-import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 
 
 @Composable
 fun MainScreen(viewModel: MainModel) {
+    val activity = LocalActivity.current
+    val hasActiveState = viewModel.isConfigScreen || viewModel.pdfUri != null || viewModel.pdfRaw != null
+    val systemPadding = WindowInsets.navigationBars.asPaddingValues()
+    BackHandler(enabled = hasActiveState) {
+        when {
+            // 1. Si está en configuración, vuelve al inicio
+            viewModel.isConfigScreen -> {
+                viewModel.isConfigScreen = false
+            }
+            // 2. Si hay un PDF abierto (externo o interno)
+            viewModel.pdfUri != null || viewModel.pdfRaw != null -> {
+                val shouldExit = viewModel.exitOnGoBack && viewModel.externallyOpenned
+                viewModel.closeAll()
+                if (shouldExit) {
+                    activity?.finishAffinity()
+                }
+            }
+        }
+    }
+
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -88,6 +107,15 @@ fun PdfScreen(
     val context = LocalContext.current
     var availableWidth by remember { mutableStateOf(0.dp) }
     val window = (context as? Activity)?.window
+    val isDrawerOrPanelOpen = drawerState.isOpen || viewModel.isPanelPinned
+    BackHandler(enabled = isDrawerOrPanelOpen) {
+        if (viewModel.isPanelPinned) {
+            viewModel.isPanelPinned = false
+        }
+        if (drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        }
+    }
 
     LaunchedEffect(viewModel.isFullscreen) {
         window?.let { w ->
@@ -167,9 +195,10 @@ fun JumpPageDialog(viewModel: MainModel) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     placeholder = { Text(stringResource(id = R.string.dlg_page_holder, viewModel.currentPage)) },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = viewModel.infoAlertDlg.isNotEmpty()
                 )
-                Text ( text = viewModel.infoAlertDlg )
+                Text ( text = viewModel.infoAlertDlg, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp) )
             }
         },
         confirmButton = {
@@ -396,7 +425,7 @@ fun LanguageDialog(viewModel: MainModel) {
     val context = LocalContext.current
 
     val idiomas = listOf(
-        "" to "Predeterminado del sistema",
+        "" to stringResource(id = R.string.dlg_lang_default),
         "de" to "Deutsch",
         "en" to "English",
         "es" to "Español",
@@ -404,49 +433,69 @@ fun LanguageDialog(viewModel: MainModel) {
         "it" to "Italiano"
     )
 
+    val selectLanguage = { isoCode: String ->
+        if (!viewModel.isDownloadingLanguage) {
+            viewModel.changeLanguage(context, isoCode) {
+                viewModel.showLanguageDialog = false
+            }
+        }
+    }
+
     AlertDialog(
-        onDismissRequest = { viewModel.showLanguageDialog = false },
+        // Evita cerrar el diálogo tocando fuera mientras se descarga
+        onDismissRequest = {
+            if (!viewModel.isDownloadingLanguage) viewModel.showLanguageDialog = false
+        },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         title = { Text(stringResource(id = R.string.dlg_lang_title)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
+                if (viewModel.isDownloadingLanguage) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                    )
+                }
+
                 idiomas.forEach { (isoCode, name) ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                viewModel.appLanguage = isoCode
-                                viewModel.changeLanguage(context, isoCode)
-                                viewModel.showLanguageDialog = false
+                            .clickable(enabled = !viewModel.isDownloadingLanguage) {
+                                selectLanguage(isoCode)
                             }
                             .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CompositionLocalProvider(
-                            // Eliminar márgenes del RadioButton que reserva Material (mínimo 48dp)
                             LocalMinimumInteractiveComponentSize provides Dp.Unspecified
                         ) {
                             RadioButton(
                                 selected = viewModel.appLanguage == isoCode,
-                                onClick = {
-                                    viewModel.appLanguage = isoCode
-                                    viewModel.changeLanguage(context, isoCode)
-                                    viewModel.showLanguageDialog = false
-                                }
+                                enabled = !viewModel.isDownloadingLanguage,
+                                onClick = { selectLanguage(isoCode) }
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = name,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (viewModel.isDownloadingLanguage)
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                            else
+                                MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             }
         },
-        confirmButton = {}, // No requiere botón de aceptar ya que se aplica al hacer clic en la fila
+        confirmButton = {},
         dismissButton = {
-            TextButton(onClick = { viewModel.showLanguageDialog = false }) {
+            TextButton(
+                enabled = !viewModel.isDownloadingLanguage,
+                onClick = { viewModel.showLanguageDialog = false }
+            ) {
                 Text(stringResource(id = R.string.dlg_page_cancel))
             }
         }

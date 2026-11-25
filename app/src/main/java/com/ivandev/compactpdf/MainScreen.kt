@@ -265,7 +265,8 @@ fun PasswordDialog(viewModel: MainModel) {
 @Composable
 fun TopBar(viewModel: MainModel) {
     if (viewModel.pdfUri != null) return
-    val version = BuildConfig.VERSION_NAME
+    val context = LocalContext.current
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
     val title = if (viewModel.isConfigScreen) stringResource(id = R.string.main_top_bar_config)
         else if (viewModel.isAboutScreen) stringResource(id = R.string.main_top_bar_about, version) else
         if (viewModel.isPrivacyScreen) stringResource(id = R.string.main_top_bar_privacy) else
@@ -287,7 +288,6 @@ fun TopBar(viewModel: MainModel) {
         },
         actions = {
             var showMenu by remember { mutableStateOf(false) }
-            val context = LocalContext.current
             Box {
                 IconButton(onClick = { showMenu = true }) {
                     Icon(Icons.Default.MoreVert, contentDescription = stringResource(id = R.string.main_top_bar_menu))

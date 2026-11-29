@@ -44,9 +44,11 @@ CompactPdf uses the following open-source libraries:
 - The previous library uses its own fork of PdfiumAndroid:\
   https://github.com/oothp/PdfiumAndroid
 <br>
+<br>
 
 ## Translations
 [![Translate with Tolgee](https://docs.tolgee.io/img/badges/translate-with-tolgee.svg)](https://app.tolgee.io/projects/36477/community)
+<br>
 <br>
 
 ## Privacy Policy

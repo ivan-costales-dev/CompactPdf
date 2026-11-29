@@ -45,6 +45,10 @@ CompactPdf uses the following open-source libraries:
   https://github.com/oothp/PdfiumAndroid
 <br>
 
+## Translations
+[![Translate with Tolgee](https://docs.tolgee.io/img/badges/translate-with-tolgee.svg)](https://app.tolgee.io/projects/36477/community)
+<br>
+
 ## Privacy Policy
 
 [CompactPdf Privacy Policy](https://sites.google.com/view/compactpdfprivacypolicy)
